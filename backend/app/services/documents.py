@@ -33,7 +33,7 @@ async def _generate_question_entries(doc_id: str, en_text: str, embed_model: Any
     q_metas: list[dict] = []
     q_ids: list[str] = []
     try:
-        raw = await call_llm(QUESTION_SYSTEM_PROMPT, en_text, max_tokens=800)
+        raw = await call_llm(QUESTION_SYSTEM_PROMPT, en_text)
         questions = [ln.strip(" -•\t") for ln in raw.splitlines() if ln.strip()]
         log.info("INGEST | questions=%d | doc=%s", len(questions), doc_id)
         for qi, question in enumerate(questions):
@@ -208,7 +208,7 @@ async def update_document(doc_id: str, item: UpdateItem, embed_model: Any) -> di
     q_metas: list[dict] = []
     q_ids: list[str] = []
     try:
-        raw = await call_llm(QUESTION_SYSTEM_PROMPT, embed_full, max_tokens=800)
+        raw = await call_llm(QUESTION_SYSTEM_PROMPT, embed_full)
         questions = [ln.strip(" -•\t") for ln in raw.splitlines() if ln.strip()]
         for qi, question in enumerate(questions):
             q_ids.append(f"{doc_id}__q_{qi}")

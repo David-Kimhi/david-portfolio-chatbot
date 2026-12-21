@@ -30,7 +30,6 @@ async def translate_stream_route(req: TranslateReq):
             user_prompt=build_translation_prompt(text, req.target_lang.value),
             ctx_sources=[],
             system_prompt=TRANSLATE_SYSTEM_PROMPT,
-            temperature=0.0,
         ),
         media_type="application/x-ndjson",
     )

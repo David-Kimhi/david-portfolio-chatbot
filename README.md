@@ -9,7 +9,7 @@ A **Retrieval-Augmented Generation (RAG)** portfolio assistant: a **FastAPI** ba
 - **Web UI:** React 19, TypeScript, Vite ([`web/`](web/)); static assets served by nginx in Docker ([`web/Dockerfile`](web/Dockerfile))
 - **Vector Database:** ChromaDB with persistent storage
 - **Embeddings:** SentenceTransformers (`all-MiniLM-L6-v2`)
-- **LLM:** OpenAI (streaming NDJSON responses)
+- **LLM:** Claude (Haiku 5.5 by default; streaming NDJSON responses)
 - **Authentication:** JWT-based with python-jose (admin endpoints)
 - **Analytics:** PostgreSQL via asyncpg (event logging, usage stats)
 - **Containerization:** Docker Compose ([`docker-compose.yml`](docker-compose.yml))
@@ -85,7 +85,7 @@ backend/
     ├── constants.py         # Model name, thresholds, system prompts
     ├── logger.py            # Centralized logging (file + console)
     ├── responses.py         # stream_llm() and call_llm() helpers
-    └── settings.py          # ChromaDB init, OpenAI client, env vars
+    └── settings.py          # ChromaDB init, Claude client, env vars
 
 web/src/
 ├── api/
@@ -174,7 +174,7 @@ Returns `{"ok": true}`.
 
 ## Local Development
 
-**Prerequisites:** Python 3.11+, Node 18+, an OpenAI API key.
+**Prerequisites:** Python 3.11+, Node 18+, an Anthropic API key.
 
 1. **Backend** — from repo root, with a `.env` file:
 
@@ -185,7 +185,7 @@ Returns `{"ok": true}`.
 
    `.env` required keys:
    ```
-   OPENAI_API_KEY=...
+   ANTHROPIC_API_KEY=...
    JWT_SECRET=...
    ADMIN_EMAIL=...
    ADMIN_PASSWORD=...
@@ -216,7 +216,8 @@ Services:
 
 | Variable | Description |
 |---|---|
-| `OPENAI_API_KEY` | OpenAI API key |
+| `ANTHROPIC_API_KEY` | Anthropic API key (Claude) |
+| `LLM_MODEL` | Optional, default `claude-haiku-5-5` |
 | `JWT_SECRET` | Secret for JWT signing |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin credentials |
 | `CHROMA_DIR` | ChromaDB persistence path |
@@ -245,4 +246,4 @@ Services:
 
 ---
 
-**Built with:** Python 3.11+, FastAPI, ChromaDB, SentenceTransformers, OpenAI API, PostgreSQL, asyncpg, React 19, TypeScript, Vite, nginx
+**Built with:** Python 3.11+, FastAPI, ChromaDB, SentenceTransformers, Claude API, PostgreSQL, asyncpg, React 19, TypeScript, Vite, nginx

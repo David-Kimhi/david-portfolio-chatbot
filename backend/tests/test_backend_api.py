@@ -2,7 +2,7 @@ import json
 
 from backend.app.routes import ask as ask_route
 from backend.app.services import documents as documents_service
-from backend.utils import settings
+from backend.app.services import translation as translation_service
 
 
 async def _fake_call_llm(system_prompt: str, user_prompt: str, max_tokens: int = 600) -> str:
@@ -14,17 +14,8 @@ async def _fake_call_llm(system_prompt: str, user_prompt: str, max_tokens: int =
     return "What is David's experience with FastAPI and Python?"
 
 
-class _FakeTranslationResponse:
-    def __init__(self, output_text: str):
-        self.output_text = output_text
-
-
-class _FakeTranslationClient:
-    class _Responses:
-        async def create(self, *args, **kwargs):
-            return _FakeTranslationResponse("שלום")
-
-    responses = _Responses()
+async def _fake_translate_llm(system_prompt: str, user_prompt: str, max_tokens: int = 4000) -> str:
+    return "שלום"
 
 
 def test_health_auth_translate_and_documents_flow(app_client, monkeypatch):
@@ -41,7 +32,7 @@ def test_health_auth_translate_and_documents_flow(app_client, monkeypatch):
     token = login.json()["access_token"]
 
     monkeypatch.setattr(documents_service, "call_llm", _fake_call_llm)
-    monkeypatch.setattr(settings, "get_async_openai", lambda: _FakeTranslationClient())
+    monkeypatch.setattr(translation_service, "call_llm", _fake_translate_llm)
 
     ingest_payload = [
         {

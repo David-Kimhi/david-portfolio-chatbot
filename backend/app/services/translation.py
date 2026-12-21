@@ -1,5 +1,5 @@
-from backend.utils import settings
-from backend.utils.constants import HEB_RANGE, MODEL
+from backend.utils.constants import HEB_RANGE
+from backend.utils.responses import call_llm
 
 
 TRANSLATE_SYSTEM_PROMPT = (
@@ -27,12 +27,4 @@ async def translate_text(text: str, target_lang: str) -> str:
         return text
 
     prompt = build_translation_prompt(text, target_lang)
-    resp = await settings.get_async_openai().responses.create(
-        model=MODEL,
-        input=[
-            {"role": "system", "content": TRANSLATE_SYSTEM_PROMPT},
-            {"role": "user", "content": prompt},
-        ],
-        max_output_tokens=600,
-    )
-    return resp.output_text.strip()
+    return (await call_llm(TRANSLATE_SYSTEM_PROMPT, prompt)).strip()

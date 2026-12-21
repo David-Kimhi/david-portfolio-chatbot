@@ -1,6 +1,9 @@
+import os
 import re
 
-MODEL = 'gpt-5.1'
+# Which Claude model answers, and how hard it thinks (low = fastest first word).
+MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")
+LLM_EFFORT = os.getenv("LLM_EFFORT", "low")
 MIN_SIM = 0.35        # minimum cosine similarity to accept a matched question
 MAX_PER_DOC = 3       # max questions accepted from the same document per query
 QUESTION_POOL = 50    # how many nearest questions to fetch from ChromaDB before filtering
