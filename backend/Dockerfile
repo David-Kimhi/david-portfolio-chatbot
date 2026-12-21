@@ -28,4 +28,6 @@ ENV LOG_DIR=/app/logs
 
 EXPOSE 8000
 
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --proxy-headers: read the visitor's real IP from the reverse proxy (Caddy), so rate limits
+# and analytics count each visitor separately instead of seeing one proxy IP.
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]

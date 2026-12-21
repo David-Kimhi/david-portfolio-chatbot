@@ -50,12 +50,9 @@ export function ChatThread({
     }
     debounceRef.current = setTimeout(() => {
       fetchRelevance(text, contextEmbeddingRef.current)
-        .then((r) => {
-          setRelevanceScore(r.score);
-          if (r.context_embedding) {
-            contextEmbeddingRef.current = r.context_embedding;
-          }
-        })
+        // Only read the conversation context here. Writing it back would mix
+        // half-typed text into the context of the next question.
+        .then((r) => setRelevanceScore(r.score))
         .catch(() => setRelevanceScore(null));
     }, 300);
     return () => {

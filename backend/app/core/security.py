@@ -1,4 +1,5 @@
 import os
+import secrets
 import time
 
 from dotenv import load_dotenv
@@ -9,7 +10,8 @@ load_dotenv()
 
 ADMIN_EMAIL = (os.getenv("ADMIN_EMAIL") or "").strip()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD") or ""
-JWT_SECRET = os.getenv("JWT_SECRET") or "change_me"
+# No JWT_SECRET set? Use a random one: safe, but admin logins end when the API restarts.
+JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
 JWT_ISS = os.getenv("JWT_ISS", "portfolio-chat")
 
 

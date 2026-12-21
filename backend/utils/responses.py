@@ -2,7 +2,6 @@
 import json
 import time
 from typing import List, Optional, Any
-import asyncio
 
 from backend.utils.settings import get_async_openai
 from backend.utils.constants import MODEL, SECURE_SYSTEM_PROMPT
@@ -48,7 +47,6 @@ async def stream_llm(
     system_prompt: Optional[str] = None,
     temperature: float = 0.2,
     max_tokens: int = 600,
-    throttle_sec: float = 0.1,
     context_embedding: Optional[List[float]] = None,
 ):
     """
@@ -77,10 +75,12 @@ async def stream_llm(
             timeout=30
         )
         async for event in resp:
-            delta = event.output_text_delta
+            # Each text piece arrives as a "response.output_text.delta" event and
+            # is sent to the browser as soon as it arrives (no artificial delay).
+            if event.type != "response.output_text.delta":
+                continue
+            delta = event.delta
             if delta:
-                if throttle_sec:
-                    await asyncio.sleep(throttle_sec)
                 yield json.dumps(
                     {"type": "chunk", "data": delta},
                     ensure_ascii=False,
