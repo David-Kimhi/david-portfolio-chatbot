@@ -121,7 +121,7 @@ async def build_answer_context(
         {
             k: v
             for k, v in pair["meta"].items()
-            if k not in ("parent_id", "chunk_index", "entry_type")
+            if k not in ("parent_id", "chunk_index", "entry_type", "source_kind", "content_hash")
         }
         for pair in pairs
     ]

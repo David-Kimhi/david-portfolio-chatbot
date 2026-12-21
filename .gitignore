@@ -11,6 +11,9 @@ data/*
 !data/.gitkeep
 chroma_store/
 
+# Private sources (fact bank, instructions)
+private/
+
 # Server-only compose settings
 docker-compose.override.yml
 

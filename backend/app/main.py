@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from typing import List
 
@@ -20,6 +21,7 @@ from backend.app.routes.health import router as health_router
 from backend.app.routes.relevance import router as relevance_router
 from backend.app.routes.stats import router as stats_router
 from backend.app.routes.translate import router as translate_router
+from backend.app.services.private_sources import sync_loop
 from backend.utils.analytics import init_pool
 
 
@@ -34,7 +36,9 @@ def _cors_origins() -> List[str]:
 async def lifespan(app: FastAPI):
     app.state.embed = await load_embedding_model()
     app.state.pg_pool = await init_pool()
+    private_sync = asyncio.create_task(sync_loop(app))  # keeps private sources indexed
     yield
+    private_sync.cancel()
     if app.state.pg_pool:
         await app.state.pg_pool.close()
 

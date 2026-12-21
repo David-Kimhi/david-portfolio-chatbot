@@ -224,6 +224,26 @@ Services:
 | `CORS_ORIGINS` | Comma-separated allowed origins (default: `http://localhost:5173`) |
 | `DATABASE_URL` | PostgreSQL DSN (e.g. `postgresql://user:pass@db:5432/chatbot`) |
 
+### Private sources (optional)
+
+Put markdown files in a `private/` folder next to `docker-compose.yml`. It is git-ignored and mounted read-only into the API, and nothing from it is committed. The API checks it every few minutes and re-indexes only the sections that changed.
+
+- **`private/facts.md`**: facts the bot answers from. Each `##` / `###` section becomes one source. A section whose heading contains a skip word is never used.
+- **`private/instructions.md`**: background the bot uses to choose what to emphasise, for example the roles you want. It is never shown as a source. Lines with a skip word are dropped.
+
+> Anything the bot reads, a visitor can get it to repeat. Keep anything you never want said (salary, application history) out of these files, or behind a skip word.
+
+| Variable | Default | Description |
+|---|---|---|
+| `FACT_FILES` | `facts.md` | Comma-separated fact files in the private folder |
+| `FACT_SKIP_HEADINGS` | `do not claim` | Sections whose heading contains one of these are skipped |
+| `INSTRUCTIONS_FILE` | `instructions.md` | The instructions file |
+| `INSTRUCTIONS_SECTION` | *(whole file)* | Use only the `##` section whose heading starts with this |
+| `INSTRUCTIONS_SKIP_WORDS` | `salary` | Lines containing one of these are dropped |
+| `PRIVATE_SYNC_MINUTES` | `5` | How often the folder is checked |
+
+To use files that live elsewhere (e.g. another private repo), mount that folder at `/app/private` in a `docker-compose.override.yml`.
+
 **Frontend build variable:**
 
 | Variable | Description |
