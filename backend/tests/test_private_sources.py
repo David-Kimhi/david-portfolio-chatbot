@@ -49,6 +49,10 @@ def test_split_sections_skips_unconfirmed_and_keeps_parent_context():
     assert not any("500-node" in text or "preamble" in text for text in sections.values())
 
 
+def test_display_title_drops_bracket_notes():
+    assert ps.display_title("Side projects (confirmed 2026-01-01) › App (unfinished)") == "Side projects › App"
+
+
 def test_instructions_take_one_section_and_drop_skip_words(tmp_path, monkeypatch):
     (tmp_path / "goals.md").write_text(GOALS)
     monkeypatch.setattr(ps, "PRIVATE_DIR", tmp_path)

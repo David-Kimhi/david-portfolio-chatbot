@@ -90,6 +90,12 @@ def split_sections(markdown: str, skip_headings: list[str]) -> list[tuple[str, s
     return sections
 
 
+def display_title(title: str) -> str:
+    """What visitors see as the source name: the heading without notes in brackets,
+    e.g. "Side projects (confirmed 2026-12-06) › App" -> "Side projects › App"."""
+    return re.sub(r"\s*\([^)]*\)", "", title).strip()
+
+
 def read_instructions() -> str:
     """The private instructions text, or "" if there is none."""
     path = PRIVATE_DIR / INSTRUCTIONS_FILE
@@ -128,9 +134,9 @@ async def sync_private_facts(embed_model: Any) -> dict:
     stored_hash = {m.get("parent_id"): m.get("content_hash") for m in stored.get("metadatas", [])}
 
     changed = [
-        IngestItem(id=sid, text=text, meta={"title": title, "source_kind": SOURCE_KIND, "content_hash": _hash(text)})
+        IngestItem(id=sid, text=text, meta={"title": display_title(title), "source_kind": SOURCE_KIND, "content_hash": _hash(title + text)})
         for sid, (title, text) in wanted.items()
-        if stored_hash.get(sid) != _hash(text)
+        if stored_hash.get(sid) != _hash(title + text)
     ]
     removed = [sid for sid in stored_hash if sid not in wanted]
 
