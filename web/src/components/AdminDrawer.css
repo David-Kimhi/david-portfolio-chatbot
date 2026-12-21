@@ -60,8 +60,7 @@
 
 .admin-drawer__close {
   padding: 0.35rem 0.6rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+    border: 1px solid var(--border);
   background: var(--bg);
   font: inherit;
   cursor: pointer;
@@ -82,18 +81,16 @@
 .admin-drawer__notice {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.65rem;
-  border-radius: 8px;
-  background: #ecfdf5;
-  color: #065f46;
+    background: var(--ok-bg);
+  color: var(--ok);
   font-size: 0.9rem;
 }
 
 .admin-drawer__error {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.65rem;
-  border-radius: 8px;
-  background: #fef2f2;
-  color: #991b1b;
+    background: var(--danger-bg);
+  color: var(--danger);
   font-size: 0.9rem;
 }
 
@@ -115,8 +112,7 @@
 .admin-drawer__form textarea {
   font: inherit;
   padding: 0.5rem 0.6rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+    border: 1px solid var(--border);
   background: var(--bg);
   color: inherit;
 }
@@ -124,10 +120,9 @@
 .admin-drawer__form button[type="submit"] {
   margin-top: 0.25rem;
   padding: 0.55rem 1rem;
-  border-radius: 10px;
-  border: none;
-  background: #4f46e5;
-  color: #fff;
+    border: none;
+  background: var(--button);
+  color: var(--on-button);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -137,8 +132,7 @@
   margin-top: 1rem;
   width: 100%;
   padding: 0.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+    border: 1px solid var(--border);
   background: var(--bg);
   font: inherit;
   cursor: pointer;
@@ -179,9 +173,8 @@
 .admin-drawer__avatar {
   width: 2rem;
   height: 2rem;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: linear-gradient(135deg, #6366f1, #a855f7);
+    flex-shrink: 0;
+  background: var(--surface-muted);
 }
 
 .admin-drawer__user-label {
@@ -200,8 +193,7 @@
 .admin-drawer__lang-select {
   width: 100%;
   padding: 0.45rem 0.6rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+    border: 1px solid var(--border);
   background: var(--bg);
   color: inherit;
   font: inherit;
@@ -220,8 +212,7 @@
 
 .admin-drawer__doc-item {
   border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
+    overflow: hidden;
 }
 
 .admin-drawer__doc-row {
@@ -252,8 +243,7 @@
 .admin-drawer__doc-btn {
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+    border: 1px solid var(--border);
   background: var(--bg);
   color: inherit;
   font: inherit;
@@ -265,12 +255,12 @@
 }
 
 .admin-drawer__doc-btn--danger {
-  border-color: #fca5a5;
-  color: #b91c1c;
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .admin-drawer__doc-btn--danger:hover {
-  background: #fef2f2;
+  background: var(--danger-bg);
 }
 
 /* Inline edit form inside an expanded doc row */

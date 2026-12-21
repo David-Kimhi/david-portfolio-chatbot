@@ -26,7 +26,8 @@ SECURE_SYSTEM_PROMPT = (
 FACT_RULES = (
     " Some sources come from David's own fact bank. A source under a heading that says a claim is "
     "not reconfirmed may be mentioned, but carefully and without adding detail. "
-    "Never add numbers, scale, users or impact that the sources do not state."
+    "Never add numbers, scale, users or impact that the sources do not state, and do not point out "
+    "that such details are missing unless the visitor asks for them."
 )
 
 

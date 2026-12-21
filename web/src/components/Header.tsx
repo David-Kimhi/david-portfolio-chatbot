@@ -1,29 +1,75 @@
 import type { Lang } from "../i18n/strings";
 import { t } from "../i18n/strings";
+import { PROFILE } from "../profile";
 import "./Header.css";
+
+export type Theme = "light" | "dark";
 
 type Props = {
   lang: Lang;
+  onLangChange: (lang: Lang) => void;
+  theme: Theme;
+  onToggleTheme: () => void;
   onOpenSettings: () => void;
 };
 
-export function Header({ lang, onOpenSettings }: Props) {
+export function Header({ lang, onLangChange, theme, onToggleTheme, onOpenSettings }: Props) {
   return (
     <header className="app-header">
-      <h1 className="app-header__title">{t("ask_title", lang)}</h1>
+      {/* Who this is, in plain words first; the terminal tag is small and last */}
+      <div className="app-header__who">
+        <h1 className="app-header__name">{PROFILE.name[lang]}</h1>
+        <span className="app-header__role">{PROFILE.role[lang]}</span>
+        <span className="app-header__prompt" dir="ltr">{PROFILE.prompt}</span>
+      </div>
 
-      {/* Gear icon — opens the settings sidebar */}
-      <button
-        type="button"
-        className="app-header__gear-btn"
-        onClick={onOpenSettings}
-        aria-label={t("settings", lang)}
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-      </button>
+      <div className="app-header__actions">
+        {PROFILE.cvUrl && (
+          <a className="app-header__btn app-header__btn--main" href={PROFILE.cvUrl} target="_blank" rel="noreferrer">
+            {t("download_cv", lang)} ↓
+          </a>
+        )}
+        {PROFILE.contactUrl && (
+          <a className="app-header__btn" href={PROFILE.contactUrl} target="_blank" rel="noreferrer">
+            {t("contact", lang)}
+          </a>
+        )}
+
+        {/* Language: two small toggle buttons */}
+        {(["en", "he"] as const).map((l) => (
+          <button
+            key={l}
+            type="button"
+            className="app-header__btn app-header__btn--small"
+            aria-pressed={lang === l}
+            onClick={() => onLangChange(l)}
+          >
+            {l}
+          </button>
+        ))}
+
+        {/* Light / dark: shows the mode you would switch to */}
+        <button
+          type="button"
+          className="app-header__btn app-header__btn--small"
+          onClick={onToggleTheme}
+          aria-label={t(theme === "dark" ? "theme_to_light" : "theme_to_dark", lang)}
+          title={t(theme === "dark" ? "theme_to_light" : "theme_to_dark", lang)}
+        >
+          {theme === "dark" ? "☀" : "☾"}
+        </button>
+
+        {/* Gear: opens the settings / admin drawer */}
+        <button
+          type="button"
+          className="app-header__btn app-header__btn--small"
+          onClick={onOpenSettings}
+          aria-label={t("settings", lang)}
+          title={t("settings", lang)}
+        >
+          ⚙
+        </button>
+      </div>
     </header>
   );
 }

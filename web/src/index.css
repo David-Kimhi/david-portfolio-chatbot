@@ -1,22 +1,30 @@
+/* Clay palette. Each colour is light-dark(<light value>, <dark value>):
+   the browser picks one from the visitor's setting, or from data-theme
+   on <html> when they use the toggle in the header. */
 :root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
+  color-scheme: light dark;
+  --bg: light-dark(#EEEAE5, #1C1714);
+  --surface: light-dark(#E4DED7, #241E1A);
+  --surface-muted: light-dark(#DAD3CA, #2B2420);
+  --border: light-dark(#CFC6BB, #362E28);
+  --border-strong: light-dark(#B5AA9C, #4A3F37);
+  --text: light-dark(#2E2622, #E3D8CD);
+  --text-strong: light-dark(#1C1613, #F7EFE7);
+  --text-muted: light-dark(#6B5F55, #9C8E82);
+  --accent: light-dark(#A0442A, #E07B5A);      /* links, highlights, meter */
+  --accent-hover: light-dark(#7C3220, #F0A286);
+  --button: light-dark(#A0442A, #D2694A);      /* main buttons */
+  --on-button: light-dark(#FBF7F3, #1C1714);
+  --ok: light-dark(#4F6B2E, #A3BA74);          /* prompt sign, success */
+  --ok-bg: light-dark(#E3E8D3, #232A16);
+  --info: light-dark(#3F5F78, #8FB0C8);        /* suggested questions */
+  --danger: light-dark(#A3322E, #E77B6E);
+  --danger-bg: light-dark(#F3DDD8, #331A16);
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --surface-muted: #334155;
-    --text: #f1f5f9;
-    --text-muted: #94a3b8;
-    --border: #334155;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 *,
 *::before,
@@ -26,9 +34,11 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell,
-    sans-serif;
-  line-height: 1.5;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.65;
+  background: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -37,9 +47,23 @@ body {
 }
 
 a {
-  color: #6366f1;
+  color: var(--accent);
+  text-decoration: none;
 }
 
 a:hover {
+  color: var(--accent-hover);
   text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

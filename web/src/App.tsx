@@ -7,7 +7,7 @@ import {
   streamNdjson,
   RateLimitError,
 } from "./api/client";
-import { Header } from "./components/Header";
+import { Header, type Theme } from "./components/Header";
 import { AdminDrawer } from "./components/AdminDrawer";
 import { ChatThread, type ChatMessage } from "./components/ChatThread";
 import "./App.css";
@@ -16,6 +16,12 @@ export default function App() {
   // Global state
   const [lang, setLang] = useState<Lang>("en");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Light/dark: the visitor's saved choice, else their device setting
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
   const [jwt, setJwt] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -28,6 +34,18 @@ export default function App() {
   useEffect(() => {
     setJwt(getStoredJwt());
   }, []);
+
+  // Apply the theme to <html> (index.css reads data-theme) and remember it
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => {
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("theme", next);
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   // Sync page lang/dir/title whenever language changes
   useEffect(() => {
@@ -151,6 +169,9 @@ export default function App() {
     <div className="app">
       <Header
         lang={lang}
+        onLangChange={setLang}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenSettings={() => setSettingsOpen(true)}
       />
       <main className="app__main">

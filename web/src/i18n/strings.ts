@@ -80,7 +80,7 @@ const STRINGS: Record<string, Record<Lang, string>> = {
     he: "שאל כל שאלה",
   },
   chat_placeholder: {
-    en: "Ask about David's professional experience...",
+    en: "Ask about David's experience, skills or projects…",
     he: "שאל על הניסיון המקצועי של דוד...",
   },
   sources: {
@@ -134,6 +134,34 @@ const STRINGS: Record<string, Record<Lang, string>> = {
   send: {
     en: "Send",
     he: "שלח",
+  },
+  download_cv: {
+    en: "Download CV",
+    he: "הורדת קורות חיים",
+  },
+  contact: {
+    en: "Contact",
+    he: "יצירת קשר",
+  },
+  theme_to_light: {
+    en: "Switch to light mode",
+    he: "מעבר למצב בהיר",
+  },
+  theme_to_dark: {
+    en: "Switch to dark mode",
+    he: "מעבר למצב כהה",
+  },
+  on_topic: {
+    en: "on-topic",
+    he: "רלוונטיות",
+  },
+  on_topic_hint: {
+    en: "How well your question matches what the bot knows about David",
+    he: "עד כמה השאלה מתאימה למה שהבוט יודע על דוד",
+  },
+  chars_left: {
+    en: "left",
+    he: "נותרו",
   },
   translation_timeout: {
     en: "Translation timed out. Try again.",
@@ -201,15 +229,15 @@ export function t(key: string, lang: Lang): string {
 // Quick-question chips displayed above the chat input
 export const PRESET_QUESTIONS: Record<Lang, string[]> = {
   en: [
-    "👉  Summarize David's CV shortly",
-    "👉  What is David specialized in?",
-    "👉  List David's top technical skills",
-    "👉  Describe David's most recent project",
+    "Summarize David's CV shortly",
+    "What is David specialized in?",
+    "List David's top technical skills",
+    "Describe David's most recent project",
   ],
   he: [
-    "👈 סכם את קורות החיים של דוד בקצרה",
-    "👈 במה דוד מתמחה?",
-    "👈 רשום את הכישורים הטכניים המרכזיים של דוד",
-    "👈 תאר את הפרויקט האחרון של דוד",
+    "סכם את קורות החיים של דוד בקצרה",
+    "במה דוד מתמחה?",
+    "רשום את הכישורים הטכניים המרכזיים של דוד",
+    "תאר את הפרויקט האחרון של דוד",
   ],
 };
