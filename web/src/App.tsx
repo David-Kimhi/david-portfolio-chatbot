@@ -9,6 +9,7 @@ import {
 } from "./api/client";
 import { Header, type Theme } from "./components/Header";
 import { AdminDrawer } from "./components/AdminDrawer";
+import { Browse } from "./components/Browse";
 import { ChatThread, type ChatMessage } from "./components/ChatThread";
 import "./App.css";
 
@@ -174,6 +175,8 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onOpenSettings={() => setSettingsOpen(true)}
       />
+      <div className="app__body">
+      <Browse lang={lang} disabled={isStreaming} onAsk={handleSend} />
       <main className="app__main">
         <ChatThread
           lang={lang}
@@ -185,6 +188,7 @@ export default function App() {
           contextEmbeddingRef={contextEmbeddingRef}
         />
       </main>
+      </div>
       {/* Slide-in admin panel for login + document ingestion */}
       <AdminDrawer
         open={settingsOpen}

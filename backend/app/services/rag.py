@@ -5,6 +5,7 @@ from typing import Any, List, Optional
 
 import numpy as np
 
+from backend.app.services import translation
 from backend.utils import settings
 from backend.utils.constants import HISTORY_WEIGHT, MAX_PER_DOC, MIN_SIM, QUESTION_POOL
 
@@ -46,6 +47,21 @@ def build_fallback_prompt(question: str) -> str:
     )
 
 
+# The embedding model only understands English, so a Hebrew question is translated
+# to English for the search. The answer still uses the original question.
+_search_text_cache: dict[str, str] = {}
+
+
+async def search_text(text: str) -> str:
+    if not translation.is_hebrew_text(text):
+        return text
+    if text not in _search_text_cache:
+        if len(_search_text_cache) > 500:
+            _search_text_cache.clear()
+        _search_text_cache[text] = await translation.translate_text(text, "en") or text
+    return _search_text_cache[text]
+
+
 async def encode_texts(embed_model: Any, texts: List[str]) -> List[List[float]]:
     embeddings = await asyncio.to_thread(
         lambda: embed_model.encode(texts, normalize_embeddings=True)
@@ -58,7 +74,7 @@ async def build_answer_context(
     context_embedding: Optional[List[float]],
     embed_model: Any,
 ) -> tuple[str, list[dict], list[float]]:
-    qvec = (await encode_texts(embed_model, [question]))[0]
+    qvec = (await encode_texts(embed_model, [await search_text(question)]))[0]
     blended = blend_embedding(qvec, context_embedding)
 
     res = settings.coll.query(
@@ -136,7 +152,7 @@ async def compute_relevance(
     if len(text.strip()) < 3:
         return 0.0, None
 
-    qvec = (await encode_texts(embed_model, [text]))[0]
+    qvec = (await encode_texts(embed_model, [await search_text(text)]))[0]
     blended = blend_embedding(qvec, context_embedding)
     res = settings.coll.query(
         query_embeddings=[blended],

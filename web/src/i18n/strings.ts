@@ -135,6 +135,10 @@ const STRINGS: Record<string, Record<Lang, string>> = {
     en: "Send",
     he: "שלח",
   },
+  browse: {
+    en: "Browse",
+    he: "עיון",
+  },
   download_cv: {
     en: "Download CV",
     he: "הורדת קורות חיים",

@@ -132,30 +132,27 @@ export function ChatThread({
                     <p className="chat-thread__thinking">{t("thinking", lang)}</p>
                   ) : null}
 
-                  {/* Collapsible sources list (only if sources exist) */}
+                  {/* Sources: a small box with numbered titles, as in the design */}
                   {msg.sources && msg.sources.length > 0 && (
-                    <details className="chat-thread__sources">
-                      <summary>{t("sources", lang)}</summary>
-                      <ul>
+                    <div className="chat-thread__sources">
+                      <div>{t("sources", lang)}</div>
+                      <ol>
                         {msg.sources.map((s, i) => {
-                          const title =
-                            (s.title as string) || "Source";
+                          const title = (s.title as string) || "Source";
                           const url = s.url as string | undefined;
-                          const hasUrl = !!url?.trim();
                           return (
                             <li key={i}>
-                              {hasUrl ? (
-                                <a href={url} target="_blank" rel="noreferrer">
-                                  {title}
-                                </a>
+                              <span className="chat-thread__source-num">[{i + 1}]</span>{" "}
+                              {url?.trim() ? (
+                                <a href={url} target="_blank" rel="noreferrer">{title}</a>
                               ) : (
                                 title
                               )}
                             </li>
                           );
                         })}
-                      </ul>
-                    </details>
+                      </ol>
+                    </div>
                   )}
 
                   {/* Translate button — only shown when message language differs from UI language */}
@@ -207,17 +204,15 @@ export function ChatThread({
           aria-label={t("chat_placeholder", lang)}
         />
 
-        {/* On-topic meter: appears while typing, filled blocks in the accent colour */}
-        {relevanceScore !== null && (
-          <span className="chat-thread__meter" title={t("on_topic_hint", lang)}>
-            {t("on_topic", lang)}{" "}
-            <span className="chat-thread__meter-on">{"▮".repeat(filledBlocks)}</span>
-            {"▯".repeat(METER_BLOCKS - filledBlocks)}
-            <span className="visually-hidden">
-              {" "}{filledBlocks}/{METER_BLOCKS}
-            </span>
+        {/* On-topic meter: always shown; fills in the accent colour while you type */}
+        <span className="chat-thread__meter" title={t("on_topic_hint", lang)}>
+          {t("on_topic", lang)}{" "}
+          <span className="chat-thread__meter-on">{"▮".repeat(filledBlocks)}</span>
+          {"▯".repeat(METER_BLOCKS - filledBlocks)}
+          <span className="visually-hidden">
+            {" "}{filledBlocks}/{METER_BLOCKS}
           </span>
-        )}
+        </span>
 
         {/* Characters left: only shown near the limit */}
         {charsLeft <= 40 && (

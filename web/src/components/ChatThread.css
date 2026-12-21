@@ -125,20 +125,25 @@
 
 .chat-thread__sources {
   margin-top: 0.75rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
   font-size: 0.85rem;
 }
 
-.chat-thread__sources summary {
-  cursor: pointer;
+.chat-thread__sources ol {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.chat-thread__sources ul {
-  margin: 0.35rem 0 0.2rem;
-  padding-inline-start: 1.1rem;
+.chat-thread__sources li {
+  padding-inline-start: 1rem;
+}
+
+.chat-thread__source-num {
+  color: var(--text-muted);
 }
 
 .chat-thread__actions {
