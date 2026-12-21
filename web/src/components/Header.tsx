@@ -20,7 +20,10 @@ export function Header({ lang, onLangChange, theme, onToggleTheme, onOpenSetting
       <div className="app-header__who">
         <h1 className="app-header__name">{PROFILE.name[lang]}</h1>
         <span className="app-header__role">{PROFILE.role[lang]}</span>
-        <span className="app-header__prompt" dir="ltr">{PROFILE.prompt}</span>
+        <span className="app-header__prompt" dir="ltr">
+          {PROFILE.prompt}
+          <span className="blink-cursor" aria-hidden="true" />
+        </span>
       </div>
 
       <div className="app-header__actions">

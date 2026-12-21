@@ -120,12 +120,9 @@ export function ChatThread({
                 <>
                   {msg.content ? (
                     // Render assistant text as Markdown
-                    <div className="chat-thread__md">
+                    // While streaming, CSS adds a blinking block at the end of the text
+                    <div className={`chat-thread__md${isStreaming && idx === lastIdx ? " chat-thread__md--streaming" : ""}`}>
                       <Markdown>{msg.content}</Markdown>
-                      {/* Blinking block cursor while the answer streams in */}
-                      {isStreaming && idx === lastIdx && (
-                        <span className="chat-thread__cursor" aria-hidden="true" />
-                      )}
                     </div>
                   ) : isStreaming && idx === lastIdx ? (
                     // Show "Thinking…" while waiting for the first chunk

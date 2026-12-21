@@ -97,25 +97,17 @@
   padding: 0 0.25em;
 }
 
-.chat-thread__cursor {
+/* Blinking block cursor at the end of the text that is still streaming in */
+.chat-thread__md--streaming > :last-child:not(ul, ol)::after,
+.chat-thread__md--streaming > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
   display: inline-block;
   width: 0.55em;
   height: 1.1em;
+  margin-inline-start: 0.15em;
   vertical-align: -0.2em;
   background: var(--accent);
-  animation: chat-blink 1s steps(1) infinite;
-}
-
-@keyframes chat-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chat-thread__cursor {
-    animation: none;
-  }
+  animation: blink 1s steps(1) infinite;
 }
 
 .chat-thread__thinking {
@@ -179,6 +171,7 @@
 }
 
 .chat-thread__composer input {
+  caret-color: var(--accent);
   flex: 1 1 12rem;
   min-width: 0;
   min-height: 40px;
