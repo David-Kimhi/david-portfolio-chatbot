@@ -10,3 +10,5 @@ python-dotenv
 slowapi
 asyncpg
 numpy
+pytest
+httpx
