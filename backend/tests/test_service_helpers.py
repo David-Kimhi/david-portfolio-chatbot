@@ -3,9 +3,9 @@ from backend.app.services.rag import blend_embedding, build_prompt, build_fallba
 
 def test_prompt_helpers_shape_the_context_cleanly():
     prompt = build_prompt("What is David's experience with FastAPI?", ["Source one", "Source two"])
-    assert "--- SOURCE 1 START ---" in prompt
-    assert "--- SOURCE 2 END ---" in prompt
-    assert "User question: What is David's experience with FastAPI?" in prompt
+    assert '<source id="1">\nSource one\n</source>' in prompt
+    assert '<source id="2">\nSource two\n</source>' in prompt
+    assert "<visitor_question>\nWhat is David's experience with FastAPI?\n</visitor_question>" in prompt
 
 
 def test_blend_embedding_normalizes_follow_up_context():
