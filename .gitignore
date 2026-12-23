@@ -6,10 +6,16 @@ __pycache__/
 # Node
 node_modules/
 
-# Local data
+# Local data (the vector store holds your documents: never commit it)
 data/*
 !data/.gitkeep
-!data/chroma_store
+chroma_store/
+
+# Private sources (fact bank, instructions)
+private/
+
+# Server-only compose settings
+docker-compose.override.yml
 
 
 # Env

@@ -4,9 +4,11 @@ itsdangerous
 chromadb
 sentence-transformers
 pydantic
-openai
+anthropic
 python-jose[cryptography]
 python-dotenv
 slowapi
 asyncpg
 numpy
+pytest
+httpx

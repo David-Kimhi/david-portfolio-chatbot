@@ -34,6 +34,8 @@ services:
     volumes:
       - chroma_data:/app/data/chroma_store
       - ./logs:/app/logs
+      # Private sources (fact bank, instructions): read-only, never in git. See README.
+      - ./private:/app/private:ro
 
   portfoliochat-frontend:
     build:

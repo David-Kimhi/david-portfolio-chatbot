@@ -16,6 +16,7 @@ type Props = {
   lang: Lang;
   messages: ChatMessage[];
   isStreaming: boolean;
+  suggestion: string; // grey suggested reply, "" when there is none
   onSend: (text: string) => void;
   onTranslate: (messageIndex: number) => void;
   translatingIndex: number | null;
@@ -26,6 +27,7 @@ export function ChatThread({
   lang,
   messages,
   isStreaming,
+  suggestion,
   onSend,
   onTranslate,
   translatingIndex,
@@ -50,12 +52,9 @@ export function ChatThread({
     }
     debounceRef.current = setTimeout(() => {
       fetchRelevance(text, contextEmbeddingRef.current)
-        .then((r) => {
-          setRelevanceScore(r.score);
-          if (r.context_embedding) {
-            contextEmbeddingRef.current = r.context_embedding;
-          }
-        })
+        // Only read the conversation context here. Writing it back would mix
+        // half-typed text into the context of the next question.
+        .then((r) => setRelevanceScore(r.score))
         .catch(() => setRelevanceScore(null));
     }, 300);
     return () => {
@@ -70,32 +69,16 @@ export function ChatThread({
   const charsLeft = MAX_CHARS - input.length;
   const isOverLimit = charsLeft < 0;
 
-  // Circle progress ring values
-  const RADIUS = 10;
-  const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-  const progress = Math.min(input.length / MAX_CHARS, 1);
-  const dashOffset = CIRCUMFERENCE * (1 - progress);
-
-  // Color: grey → yellow at 80% → red at 100%+
-  const ringColor = isOverLimit
-    ? "#e53e3e"
-    : charsLeft <= 40
-    ? "#f6ad55"
-    : "#4f46e5";
-
-  // Thresholds calibrated to actual L2-based similarity scores (~0.05–0.30 range)
-  const relevanceBarColor =
+  // On-topic meter: 8 blocks. Scores run about 0.05–0.30, so 0.30 fills all of them.
+  const METER_BLOCKS = 8;
+  const filledBlocks =
     relevanceScore === null
-      ? "transparent"
-      : relevanceScore > 0.18
-        ? "#22c55e"
-        : relevanceScore > 0.10
-          ? "#eab308"
-          : "#ef4444";
+      ? 0
+      : Math.max(1, Math.min(METER_BLOCKS, Math.round((relevanceScore / 0.3) * METER_BLOCKS)));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = input.trim();
+    const q = input.trim() || suggestion; // Enter on an empty line accepts the suggestion
     if (!q || isStreaming || isOverLimit) return;
     setInput("");
     setRelevanceScore(null);
@@ -117,6 +100,7 @@ export function ChatThread({
                   disabled={isStreaming}
                   onClick={() => !isStreaming && onSend(q)}
                 >
+                  <span aria-hidden="true">▸ </span>
                   {q}
                 </button>
               ))}
@@ -130,12 +114,16 @@ export function ChatThread({
           >
             <div className="chat-thread__bubble">
               {msg.role === "user" ? (
-                <p className="chat-thread__user-text">{msg.content}</p>
+                <p className="chat-thread__user-text">
+                  <span className="chat-thread__sign" aria-hidden="true">❯ </span>
+                  {msg.content}
+                </p>
               ) : (
                 <>
                   {msg.content ? (
                     // Render assistant text as Markdown
-                    <div className="chat-thread__md">
+                    // While streaming, CSS adds a blinking block at the end of the text
+                    <div className={`chat-thread__md${isStreaming && idx === lastIdx ? " chat-thread__md--streaming" : ""}`}>
                       <Markdown>{msg.content}</Markdown>
                     </div>
                   ) : isStreaming && idx === lastIdx ? (
@@ -143,30 +131,27 @@ export function ChatThread({
                     <p className="chat-thread__thinking">{t("thinking", lang)}</p>
                   ) : null}
 
-                  {/* Collapsible sources list (only if sources exist) */}
+                  {/* Sources: a small box with numbered titles, as in the design */}
                   {msg.sources && msg.sources.length > 0 && (
-                    <details className="chat-thread__sources">
-                      <summary>{t("sources", lang)}</summary>
-                      <ul>
+                    <div className="chat-thread__sources">
+                      <div>{t("sources", lang)}</div>
+                      <ol>
                         {msg.sources.map((s, i) => {
-                          const title =
-                            (s.title as string) || "Source";
+                          const title = (s.title as string) || "Source";
                           const url = s.url as string | undefined;
-                          const hasUrl = !!url?.trim();
                           return (
                             <li key={i}>
-                              {hasUrl ? (
-                                <a href={url} target="_blank" rel="noreferrer">
-                                  {title}
-                                </a>
+                              <span className="chat-thread__source-num">[{i + 1}]</span>{" "}
+                              {url?.trim() ? (
+                                <a href={url} target="_blank" rel="noreferrer">{title}</a>
                               ) : (
                                 title
                               )}
                             </li>
                           );
                         })}
-                      </ul>
-                    </details>
+                      </ol>
+                    </div>
                   )}
 
                   {/* Translate button — only shown when message language differs from UI language */}
@@ -209,60 +194,43 @@ export function ChatThread({
 
       {/* Text input + send button */}
       <form className="chat-thread__composer" onSubmit={handleSubmit}>
+        <span className="chat-thread__sign" aria-hidden="true">❯</span>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t("chat_placeholder", lang)}
+          onKeyDown={(e) => {
+            // Tab puts the suggestion in the line, ready to edit
+            if (e.key === "Tab" && !e.shiftKey && !input && suggestion) {
+              e.preventDefault();
+              setInput(suggestion);
+            }
+          }}
+          placeholder={suggestion || t("chat_placeholder", lang)}
           disabled={isStreaming}
-          aria-label={t("chat_placeholder", lang)}
+          aria-label={suggestion || t("chat_placeholder", lang)}
         />
 
-        {/* Twitter-style character counter — only shown when user starts typing */}
-        {input.length > 0 && (
-          <div className="chat-thread__char-ring" aria-label={`${charsLeft} characters remaining`}>
-            <svg width="28" height="28" viewBox="0 0 28 28">
-              {/* Grey background track */}
-              <circle cx="14" cy="14" r={RADIUS} fill="none" stroke="#e2e8f0" strokeWidth="2.5" />
-              {/* Coloured progress arc */}
-              <circle
-                cx="14"
-                cy="14"
-                r={RADIUS}
-                fill="none"
-                stroke={ringColor}
-                strokeWidth="2.5"
-                strokeDasharray={CIRCUMFERENCE}
-                strokeDashoffset={dashOffset}
-                strokeLinecap="round"
-                transform="rotate(-90 14 14)"
-              />
-            </svg>
-            {/* Show numeric count only when close to or over the limit */}
-            {charsLeft <= 20 && (
-              <span className="chat-thread__char-count" style={{ color: ringColor }}>
-                {charsLeft}
-              </span>
-            )}
-          </div>
+        {/* On-topic meter: always shown; fills in the accent colour while you type */}
+        <span className="chat-thread__meter" title={t("on_topic_hint", lang)}>
+          {t("on_topic", lang)}{" "}
+          <span className="chat-thread__meter-on">{"▮".repeat(filledBlocks)}</span>
+          {"▯".repeat(METER_BLOCKS - filledBlocks)}
+          <span className="visually-hidden">
+            {" "}{filledBlocks}/{METER_BLOCKS}
+          </span>
+        </span>
+
+        {/* Characters left: only shown near the limit */}
+        {charsLeft <= 40 && (
+          <span className={`chat-thread__count${isOverLimit ? " chat-thread__count--over" : ""}`}>
+            {charsLeft} {t("chars_left", lang)}
+          </span>
         )}
 
-        <button type="submit" disabled={isStreaming || !input.trim() || isOverLimit}>
-          {t("send", lang)}
+        <button type="submit" disabled={isStreaming || !(input.trim() || suggestion) || isOverLimit}>
+          {t("send", lang)} ⏎
         </button>
       </form>
-
-      {/* Relevance bar — thin animated strip below the composer */}
-      {relevanceScore !== null && (
-        <div className="chat-thread__relevance-track">
-          <div
-            className="chat-thread__relevance-fill"
-            style={{
-              width: `${Math.min(100, Math.round((relevanceScore / 0.3) * 100))}%`,
-              backgroundColor: relevanceBarColor,
-            }}
-          />
-        </div>
-      )}
     </div>
   );
 }

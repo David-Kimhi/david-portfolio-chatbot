@@ -7,8 +7,9 @@ import {
   streamNdjson,
   RateLimitError,
 } from "./api/client";
-import { Header } from "./components/Header";
+import { Header, type Theme } from "./components/Header";
 import { AdminDrawer } from "./components/AdminDrawer";
+import { Browse } from "./components/Browse";
 import { ChatThread, type ChatMessage } from "./components/ChatThread";
 import "./App.css";
 
@@ -16,6 +17,12 @@ export default function App() {
   // Global state
   const [lang, setLang] = useState<Lang>("en");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Light/dark: the visitor's saved choice, else their device setting
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
   const [jwt, setJwt] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -23,11 +30,27 @@ export default function App() {
 
   // Conversation context — the blended embedding returned by the backend
   const contextEmbeddingRef = useRef<number[] | null>(null);
+  // The last exchange, sent with the next question so "yes" makes sense
+  const previousRef = useRef<{ question: string; answer_end: string; suggestion: string } | null>(null);
+  // Grey suggested reply shown in the empty input
+  const [suggestion, setSuggestion] = useState("");
 
   // Load saved JWT from sessionStorage on first render
   useEffect(() => {
     setJwt(getStoredJwt());
   }, []);
+
+  // Apply the theme to <html> (index.css reads data-theme) and remember it
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => {
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("theme", next);
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   // Sync page lang/dir/title whenever language changes
   useEffect(() => {
@@ -49,8 +72,10 @@ export default function App() {
         { role: "assistant", content: "", sources: [] },
       ]);
       setIsStreaming(true);
+      setSuggestion("");
 
       let full = "";
+      let nextSuggestion = "";
       let sources: Record<string, unknown>[] = [];
 
       try {
@@ -59,12 +84,14 @@ export default function App() {
           {
             question: q,
             context_embedding: contextEmbeddingRef.current,
+            previous: previousRef.current,
           },
           jwt,
         )) {
           if (ev.type === "chunk") full += ev.data;
           else if (ev.type === "sources") {
             sources = ev.data;
+            nextSuggestion = ev.suggestion ?? "";
             if (ev.context_embedding) {
               contextEmbeddingRef.current = ev.context_embedding;
             }
@@ -84,6 +111,8 @@ export default function App() {
             return next;
           });
         }
+        previousRef.current = { question: q, answer_end: full.slice(-600), suggestion: nextSuggestion };
+        setSuggestion(nextSuggestion);
       } catch (err) {
         // Show a specific message for rate limiting, generic for everything else
         const msg = err instanceof RateLimitError
@@ -151,19 +180,26 @@ export default function App() {
     <div className="app">
       <Header
         lang={lang}
+        onLangChange={setLang}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenSettings={() => setSettingsOpen(true)}
       />
+      <div className="app__body">
+      <Browse lang={lang} disabled={isStreaming} onAsk={handleSend} />
       <main className="app__main">
         <ChatThread
           lang={lang}
           messages={messages}
           isStreaming={isStreaming}
+          suggestion={suggestion}
           onSend={handleSend}
           onTranslate={handleTranslate}
           translatingIndex={translatingIndex}
           contextEmbeddingRef={contextEmbeddingRef}
         />
       </main>
+      </div>
       {/* Slide-in admin panel for login + document ingestion */}
       <AdminDrawer
         open={settingsOpen}

@@ -3,14 +3,13 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  max-width: 48rem;
+  max-width: 52rem;
   margin: 0 auto;
   width: 100%;
-  padding: 0 1rem 1rem;
-  box-sizing: border-box;
+  padding: 0 1.25rem 1rem;
 }
 
-/* Fills the messages area and centers the grid both ways */
+/* ── Empty chat: suggested questions ── */
 .chat-thread__presets-wrap {
   flex: 1;
   display: flex;
@@ -23,22 +22,30 @@
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   width: 100%;
-  max-width: 30rem;
+  max-width: 34rem;
+}
+
+@media (max-width: 520px) {
+  .chat-thread__presets {
+    grid-template-columns: 1fr;
+  }
 }
 
 .chat-thread__chip {
-  padding: 0.6rem 0.85rem;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--info);
   font-size: 0.85rem;
   line-height: 1.4;
   text-align: start;
   cursor: pointer;
-  white-space: normal;
-  width: 100%;
+}
+
+.chat-thread__chip:hover:not(:disabled) {
+  background: var(--surface);
+  border-style: solid;
 }
 
 .chat-thread__chip:disabled {
@@ -46,79 +53,89 @@
   cursor: not-allowed;
 }
 
-.chat-thread__chip:hover:not(:disabled) {
-  background: var(--surface-muted);
-}
-
+/* ── Messages: a terminal log, not chat bubbles ── */
 .chat-thread__messages {
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding-bottom: 0.5rem;
+  gap: 1rem;
+  padding: 1.25rem 0 0.5rem;
   min-height: 0;
 }
 
-.chat-thread__msg {
-  display: flex;
-}
-
-.chat-thread__msg--user {
-  justify-content: flex-end;
-}
-
-.chat-thread__msg--assistant {
-  justify-content: flex-start;
-}
-
 .chat-thread__bubble {
-  max-width: min(100%, 36rem);
-  padding: 0.65rem 0.85rem;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  max-width: 72ch;
 }
 
-.chat-thread__msg--user .chat-thread__bubble {
-  background: #4f46e5;
-  color: #fff;
-  border-color: transparent;
+.chat-thread__sign {
+  color: var(--ok);
 }
 
 .chat-thread__user-text {
   margin: 0;
+  color: var(--text-strong);
+  font-weight: 700;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .chat-thread__md {
-  font-size: 0.95rem;
-  line-height: 1.5;
   word-break: break-word;
 }
 
 .chat-thread__md p:first-child {
   margin-top: 0;
 }
+
 .chat-thread__md p:last-child {
   margin-bottom: 0;
+}
+
+.chat-thread__md code {
+  background: var(--surface);
+  padding: 0 0.25em;
+}
+
+/* Blinking block cursor at the end of the text that is still streaming in */
+.chat-thread__md--streaming > :last-child:not(ul, ol)::after,
+.chat-thread__md--streaming > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-inline-start: 0.15em;
+  vertical-align: -0.2em;
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
 }
 
 .chat-thread__thinking {
   margin: 0;
   color: var(--text-muted);
-  font-style: italic;
 }
 
 .chat-thread__sources {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
-.chat-thread__sources ul {
-  margin: 0.35rem 0 0;
-  padding-inline-start: 1.1rem;
+.chat-thread__sources ol {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-thread__sources li {
+  padding-inline-start: 1rem;
+}
+
+.chat-thread__source-num {
+  color: var(--text-muted);
 }
 
 .chat-thread__actions {
@@ -126,81 +143,86 @@
 }
 
 .chat-thread__translate {
-  padding: 0.35rem 0.65rem;
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--info);
   font-size: 0.8rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
   cursor: pointer;
-  font: inherit;
 }
 
+.chat-thread__translate:hover {
+  background: var(--surface);
+}
+
+/* ── Composer: one prompt line ── */
 .chat-thread__composer {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
   position: sticky;
   bottom: 0;
-  padding: 0.75rem 0;
-  background: linear-gradient(to top, var(--bg) 70%, transparent);
   margin-top: auto;
+  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
 }
 
 .chat-thread__composer input {
-  flex: 1;
+  caret-color: var(--accent);
+  flex: 1 1 12rem;
   min-width: 0;
-  padding: 0.65rem 0.85rem;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  font: inherit;
-  background: var(--surface);
-  color: inherit;
+  min-height: 40px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 1rem; /* 16px stops iPhones from zooming in on focus */
+}
+
+/* Faint, so the suggested reply doesn't look like typed text */
+.chat-thread__composer input::placeholder {
+  color: color-mix(in srgb, var(--text-muted) 65%, var(--surface));
+  opacity: 1;
+}
+
+.chat-thread__meter {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.chat-thread__meter-on {
+  color: var(--accent);
+}
+
+.chat-thread__count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.chat-thread__count--over {
+  color: var(--danger);
 }
 
 .chat-thread__composer button {
-  flex-shrink: 0;
-  padding: 0.65rem 1rem;
-  border-radius: 12px;
-  border: none;
-  background: #4f46e5;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 0;
+  background: var(--button);
+  color: var(--on-button);
+  font-weight: 700;
   cursor: pointer;
+}
+
+.chat-thread__composer button:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 .chat-thread__composer button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.chat-thread__char-ring {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  width: 28px;
-  height: 28px;
-}
-
-.chat-thread__char-count {
-  position: absolute;
-  font-size: 0.6rem;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-}
-
-/* ── Relevance bar ── */
-.chat-thread__relevance-track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.chat-thread__relevance-fill {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 0.3s ease, background-color 0.3s ease;
 }

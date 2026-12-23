@@ -5,14 +5,15 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from openai import AsyncOpenAI
+from anthropic import AsyncAnthropic
 import chromadb
 
 
 @lru_cache(maxsize=1)
-def get_async_openai() -> AsyncOpenAI:
-    """Create the client on first use so missing OPENAI_API_KEY does not block app import."""
-    return AsyncOpenAI()
+def get_llm_client() -> AsyncAnthropic:
+    """Claude client, created on first use (reads ANTHROPIC_API_KEY from .env),
+    so a missing key does not stop the app from starting."""
+    return AsyncAnthropic()
 
 
 # Persistent Chroma directory: prefer CHROMA_DIR, fall back to a repo-local

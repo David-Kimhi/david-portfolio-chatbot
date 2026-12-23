@@ -1,0 +1,83 @@
+.browse {
+  flex: 0 0 220px;
+  padding: 1rem 1.1rem;
+  border-inline-end: 1px solid var(--border);
+}
+
+.browse__title {
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.browse ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.browse__item {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.browse__item:hover:not(:disabled) {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.browse__item:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.browse__item--nested {
+  padding-inline-start: 1.5rem;
+}
+
+.browse__file {
+  margin-inline-start: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Phones: one row under the header that scrolls sideways */
+@media (max-width: 800px) {
+  .browse {
+    flex: none;
+    padding: 0.4rem 0.9rem;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .browse__title,
+  .browse__file,
+  .browse__group > button {
+    display: none;
+  }
+
+  .browse ul {
+    display: flex;
+    gap: 0.4rem;
+    width: max-content;
+  }
+
+  .browse__item,
+  .browse__item--nested {
+    width: auto;
+    min-height: 36px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+}

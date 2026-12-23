@@ -9,7 +9,7 @@ A **Retrieval-Augmented Generation (RAG)** portfolio assistant: a **FastAPI** ba
 - **Web UI:** React 19, TypeScript, Vite ([`web/`](web/)); static assets served by nginx in Docker ([`web/Dockerfile`](web/Dockerfile))
 - **Vector Database:** ChromaDB with persistent storage
 - **Embeddings:** SentenceTransformers (`all-MiniLM-L6-v2`)
-- **LLM:** OpenAI (streaming NDJSON responses)
+- **LLM:** Claude (Haiku 5.5 by default; streaming NDJSON responses)
 - **Authentication:** JWT-based with python-jose (admin endpoints)
 - **Analytics:** PostgreSQL via asyncpg (event logging, usage stats)
 - **Containerization:** Docker Compose ([`docker-compose.yml`](docker-compose.yml))
@@ -85,7 +85,7 @@ backend/
     ├── constants.py         # Model name, thresholds, system prompts
     ├── logger.py            # Centralized logging (file + console)
     ├── responses.py         # stream_llm() and call_llm() helpers
-    └── settings.py          # ChromaDB init, OpenAI client, env vars
+    └── settings.py          # ChromaDB init, Claude client, env vars
 
 web/src/
 ├── api/
@@ -174,7 +174,7 @@ Returns `{"ok": true}`.
 
 ## Local Development
 
-**Prerequisites:** Python 3.11+, Node 18+, an OpenAI API key.
+**Prerequisites:** Python 3.11+, Node 18+, an Anthropic API key.
 
 1. **Backend** — from repo root, with a `.env` file:
 
@@ -185,7 +185,7 @@ Returns `{"ok": true}`.
 
    `.env` required keys:
    ```
-   OPENAI_API_KEY=...
+   ANTHROPIC_API_KEY=...
    JWT_SECRET=...
    ADMIN_EMAIL=...
    ADMIN_PASSWORD=...
@@ -216,12 +216,33 @@ Services:
 
 | Variable | Description |
 |---|---|
-| `OPENAI_API_KEY` | OpenAI API key |
+| `ANTHROPIC_API_KEY` | Anthropic API key (Claude) |
+| `LLM_MODEL` | Optional, default `claude-haiku-5-5` |
 | `JWT_SECRET` | Secret for JWT signing |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin credentials |
 | `CHROMA_DIR` | ChromaDB persistence path |
 | `CORS_ORIGINS` | Comma-separated allowed origins (default: `http://localhost:5173`) |
 | `DATABASE_URL` | PostgreSQL DSN (e.g. `postgresql://user:pass@db:5432/chatbot`) |
+
+### Private sources (optional)
+
+Put markdown files in a `private/` folder next to `docker-compose.yml`. It is git-ignored and mounted read-only into the API, and nothing from it is committed. The API checks it every few minutes and re-indexes only the sections that changed.
+
+- **`private/facts.md`**: facts the bot answers from. Each `##` / `###` section becomes one source. A section whose heading contains a skip word is never used.
+- **`private/instructions.md`**: background the bot uses to choose what to emphasise, for example the roles you want. It is never shown as a source. Lines with a skip word are dropped.
+
+> Anything the bot reads, a visitor can get it to repeat. Keep anything you never want said (salary, application history) out of these files, or behind a skip word.
+
+| Variable | Default | Description |
+|---|---|---|
+| `FACT_FILES` | `facts.md` | Comma-separated fact files in the private folder |
+| `FACT_SKIP_HEADINGS` | `do not claim` | Sections whose heading contains one of these are skipped |
+| `INSTRUCTIONS_FILE` | `instructions.md` | The instructions file |
+| `INSTRUCTIONS_SECTION` | *(whole file)* | Use only the `##` section whose heading starts with this |
+| `INSTRUCTIONS_SKIP_WORDS` | `salary` | Lines containing one of these are dropped |
+| `PRIVATE_SYNC_MINUTES` | `5` | How often the folder is checked |
+
+To use files that live elsewhere (e.g. another private repo), mount that folder at `/app/private` in a `docker-compose.override.yml`.
 
 **Frontend build variable:**
 
@@ -245,4 +266,4 @@ Services:
 
 ---
 
-**Built with:** Python 3.11+, FastAPI, ChromaDB, SentenceTransformers, OpenAI API, PostgreSQL, asyncpg, React 19, TypeScript, Vite, nginx
+**Built with:** Python 3.11+, FastAPI, ChromaDB, SentenceTransformers, Claude API, PostgreSQL, asyncpg, React 19, TypeScript, Vite, nginx
