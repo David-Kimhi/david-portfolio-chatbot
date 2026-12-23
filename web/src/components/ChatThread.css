@@ -182,26 +182,10 @@
   font-size: 1rem; /* 16px stops iPhones from zooming in on focus */
 }
 
+/* Faint, so the suggested reply doesn't look like typed text */
 .chat-thread__composer input::placeholder {
-  color: var(--text-muted);
-}
-
-.chat-thread__hint {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.chat-thread__hint:empty,
-.chat-thread__composer:has(input:disabled) .chat-thread__hint {
-  display: none;
-}
-
-/* Phones have no Tab key: tapping Send accepts the suggestion */
-@media (hover: none) {
-  .chat-thread__hint {
-    display: none;
-  }
+  color: color-mix(in srgb, var(--text-muted) 65%, var(--surface));
+  opacity: 1;
 }
 
 .chat-thread__meter {

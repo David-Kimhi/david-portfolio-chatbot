@@ -159,10 +159,6 @@ const STRINGS: Record<string, Record<Lang, string>> = {
     en: "on-topic",
     he: "רלוונטיות",
   },
-  suggestion_hint: {
-    en: "Tab to edit",
-    he: "Tab לעריכה",
-  },
   on_topic_hint: {
     en: "How well your question matches what the bot knows about David",
     he: "עד כמה השאלה מתאימה למה שהבוט יודע על דוד",
