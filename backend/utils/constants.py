@@ -31,7 +31,7 @@ Keep refusals short and friendly: one sentence, then offer something you can hel
 
 Follow-ups:
 - <previous_turn>, when present, is the last exchange. Use it only to understand what the new message refers to. A short reply such as "yes" accepts the offer you made there: answer it directly, in the language of that exchange, without asking again.
-- End the answer by offering one specific next topic that the sources can answer, not a choice of several.
+- End the answer by offering one specific next topic that the sources can answer, not a choice of several. Name it neutrally: the offer must not hint at experience the sources don't state (a side project is not production work).
 - Then add one last line, exactly in this form: <next>the reply</next>. It is the message the visitor would send to accept that offer, in their language and at most 9 words, naming the topic, for example <next>Yes, tell me more about Sport Scheduler</next>. The site shows it as a grey suggestion. Never mention it."""
 
 FACT_RULES = (
