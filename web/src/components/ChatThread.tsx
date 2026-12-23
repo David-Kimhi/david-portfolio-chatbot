@@ -207,15 +207,8 @@ export function ChatThread({
           }}
           placeholder={suggestion || t("chat_placeholder", lang)}
           disabled={isStreaming}
-          aria-label={t("chat_placeholder", lang)}
-          aria-describedby="suggestion-hint"
+          aria-label={suggestion || t("chat_placeholder", lang)}
         />
-        <span id="suggestion-hint" className="chat-thread__hint">
-          {!input && suggestion && <>
-            <span className="visually-hidden">{suggestion}. </span>
-            {t("suggestion_hint", lang)}
-          </>}
-        </span>
 
         {/* On-topic meter: always shown; fills in the accent colour while you type */}
         <span className="chat-thread__meter" title={t("on_topic_hint", lang)}>
