@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import main as app_main
 from backend.app.core import security
+from backend.app.core.rate_limit import limiter
 from backend.utils import settings
 
 
@@ -83,6 +84,14 @@ class FakeCollection:
             "metadatas": [[dict(item["meta"]) for _, _, item in top]],
             "distances": [[dist for dist, _, _ in top]],
         }
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    """Rate limits are counted in memory, so start every test from zero."""
+    limiter.reset()
+    yield
+    limiter.reset()
 
 
 @pytest.fixture

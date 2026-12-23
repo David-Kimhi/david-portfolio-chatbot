@@ -124,6 +124,7 @@ export async function loginRequest(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
+  if (res.status === 429) throw new RateLimitError();
   if (!res.ok) throw new Error(`Login failed: ${res.status}`);
   const data = (await res.json()) as { access_token: string };
   if (!data.access_token) throw new Error("No access_token in response");

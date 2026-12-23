@@ -8,6 +8,7 @@ import {
   listDocs,
   deleteDoc,
   updateDoc,
+  RateLimitError,
   type DocItem,
 } from "../api/client";
 import "./AdminDrawer.css";
@@ -84,8 +85,8 @@ export function AdminDrawer({
       onJwtChange(token);
       setNotice(t("logged_in", lang));
       setPassword("");
-    } catch {
-      setError(t("login_failed", lang));
+    } catch (err) {
+      setError(t(err instanceof RateLimitError ? "rate_limited" : "login_failed", lang));
     }
   };
 
