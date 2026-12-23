@@ -27,6 +27,24 @@ async def call_llm(system_prompt: str, user_prompt: str, max_tokens: int = 4000)
     return "".join(block.text for block in resp.content if block.type == "text")
 
 
+SUGGESTION_TAG = "<next>"
+
+
+def split_suggestion(text: str) -> tuple[str, str]:
+    """Split what Claude wrote so far into (text safe to show, suggested reply).
+
+    The answer ends with "<next>...</next>". Pieces arrive mid-word, so an ending that
+    could be the start of the tag ("<ne") is held back until the next piece settles it.
+    """
+    visible, tag, rest = text.partition(SUGGESTION_TAG)
+    if tag:
+        return visible.rstrip(), rest.split("</next>")[0].strip()[:200]
+    for size in range(len(SUGGESTION_TAG) - 1, 0, -1):
+        if text.endswith(SUGGESTION_TAG[:size]):
+            return text[:-size], ""
+    return text, ""
+
+
 async def stream_llm(
     user_prompt: str,
     ctx_sources: Optional[List[Any]] = None,
@@ -34,13 +52,16 @@ async def stream_llm(
     system_prompt: Optional[str] = None,
     max_tokens: int = 4000,
     context_embedding: Optional[List[float]] = None,
+    with_suggestion: bool = False,
 ):
     """Streaming call. Yields NDJSON lines for the browser:
 
       {"type":"chunk","data":"..."}     one per piece of text, as it arrives
       {"type":"error","data":"..."}     if the call fails
-      {"type":"sources","data":[...]}   last line: sources + context embedding
+      {"type":"sources","data":[...]}   last line: sources + context embedding + suggestion
     """
+    full, sent = "", 0  # everything Claude wrote, and how much of it the browser has
+    suggestion = ""
     try:
         async with get_llm_client().messages.stream(
             model=MODEL,
@@ -50,7 +71,14 @@ async def stream_llm(
             output_config={"effort": LLM_EFFORT},
         ) as stream:
             async for text in stream.text_stream:
-                yield json.dumps({"type": "chunk", "data": text}, ensure_ascii=False) + "\n"
+                if with_suggestion:
+                    full += text
+                    visible, suggestion = split_suggestion(full)
+                    text, sent = visible[sent:], max(sent, len(visible))
+                if text:
+                    yield json.dumps({"type": "chunk", "data": text}, ensure_ascii=False) + "\n"
+            if with_suggestion and SUGGESTION_TAG not in full and len(full) > sent:
+                yield json.dumps({"type": "chunk", "data": full[sent:]}, ensure_ascii=False) + "\n"
             final = await stream.get_final_message()
             if final.stop_reason == "refusal":
                 log.warning("LLM | refusal | request_id=%s", final._request_id)
@@ -62,4 +90,6 @@ async def stream_llm(
     payload: dict[str, Any] = {"type": "sources", "data": ctx_sources or []}
     if context_embedding is not None:
         payload["context_embedding"] = context_embedding
+    if suggestion:
+        payload["suggestion"] = suggestion
     yield json.dumps(payload, ensure_ascii=False) + "\n"

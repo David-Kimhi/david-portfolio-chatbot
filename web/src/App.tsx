@@ -30,6 +30,10 @@ export default function App() {
 
   // Conversation context — the blended embedding returned by the backend
   const contextEmbeddingRef = useRef<number[] | null>(null);
+  // The last exchange, sent with the next question so "yes" makes sense
+  const previousRef = useRef<{ question: string; answer_end: string; suggestion: string } | null>(null);
+  // Grey suggested reply shown in the empty input
+  const [suggestion, setSuggestion] = useState("");
 
   // Load saved JWT from sessionStorage on first render
   useEffect(() => {
@@ -68,8 +72,10 @@ export default function App() {
         { role: "assistant", content: "", sources: [] },
       ]);
       setIsStreaming(true);
+      setSuggestion("");
 
       let full = "";
+      let nextSuggestion = "";
       let sources: Record<string, unknown>[] = [];
 
       try {
@@ -78,12 +84,14 @@ export default function App() {
           {
             question: q,
             context_embedding: contextEmbeddingRef.current,
+            previous: previousRef.current,
           },
           jwt,
         )) {
           if (ev.type === "chunk") full += ev.data;
           else if (ev.type === "sources") {
             sources = ev.data;
+            nextSuggestion = ev.suggestion ?? "";
             if (ev.context_embedding) {
               contextEmbeddingRef.current = ev.context_embedding;
             }
@@ -103,6 +111,8 @@ export default function App() {
             return next;
           });
         }
+        previousRef.current = { question: q, answer_end: full.slice(-600), suggestion: nextSuggestion };
+        setSuggestion(nextSuggestion);
       } catch (err) {
         // Show a specific message for rate limiting, generic for everything else
         const msg = err instanceof RateLimitError
@@ -182,6 +192,7 @@ export default function App() {
           lang={lang}
           messages={messages}
           isStreaming={isStreaming}
+          suggestion={suggestion}
           onSend={handleSend}
           onTranslate={handleTranslate}
           translatingIndex={translatingIndex}

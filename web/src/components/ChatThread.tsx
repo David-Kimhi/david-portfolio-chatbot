@@ -16,6 +16,7 @@ type Props = {
   lang: Lang;
   messages: ChatMessage[];
   isStreaming: boolean;
+  suggestion: string; // grey suggested reply, "" when there is none
   onSend: (text: string) => void;
   onTranslate: (messageIndex: number) => void;
   translatingIndex: number | null;
@@ -26,6 +27,7 @@ export function ChatThread({
   lang,
   messages,
   isStreaming,
+  suggestion,
   onSend,
   onTranslate,
   translatingIndex,
@@ -76,7 +78,7 @@ export function ChatThread({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = input.trim();
+    const q = input.trim() || suggestion; // Enter on an empty line accepts the suggestion
     if (!q || isStreaming || isOverLimit) return;
     setInput("");
     setRelevanceScore(null);
@@ -196,10 +198,24 @@ export function ChatThread({
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t("chat_placeholder", lang)}
+          onKeyDown={(e) => {
+            // Tab puts the suggestion in the line, ready to edit
+            if (e.key === "Tab" && !e.shiftKey && !input && suggestion) {
+              e.preventDefault();
+              setInput(suggestion);
+            }
+          }}
+          placeholder={suggestion || t("chat_placeholder", lang)}
           disabled={isStreaming}
           aria-label={t("chat_placeholder", lang)}
+          aria-describedby="suggestion-hint"
         />
+        <span id="suggestion-hint" className="chat-thread__hint">
+          {!input && suggestion && <>
+            <span className="visually-hidden">{suggestion}. </span>
+            {t("suggestion_hint", lang)}
+          </>}
+        </span>
 
         {/* On-topic meter: always shown; fills in the accent colour while you type */}
         <span className="chat-thread__meter" title={t("on_topic_hint", lang)}>
@@ -218,7 +234,7 @@ export function ChatThread({
           </span>
         )}
 
-        <button type="submit" disabled={isStreaming || !input.trim() || isOverLimit}>
+        <button type="submit" disabled={isStreaming || !(input.trim() || suggestion) || isOverLimit}>
           {t("send", lang)} ⏎
         </button>
       </form>

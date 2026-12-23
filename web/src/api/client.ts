@@ -34,7 +34,7 @@ export function setStoredJwt(token: string | null): void {
 // The three event types the backend streams back as NDJSON lines
 export type StreamEvent =
   | { type: "chunk"; data: string }
-  | { type: "sources"; data: Record<string, unknown>[]; context_embedding?: number[] }
+  | { type: "sources"; data: Record<string, unknown>[]; context_embedding?: number[]; suggestion?: string }
   | { type: "error"; data: string };
 
 // Thrown when the server responds with HTTP 429 (rate limit exceeded)

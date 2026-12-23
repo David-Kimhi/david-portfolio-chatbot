@@ -27,6 +27,7 @@ async def ask_stream(request: Request, req: AskReq, bg: BackgroundTasks):
         req.question,
         req.context_embedding,
         request.app.state.embed,
+        req.previous,
     )
 
     latency = (time.perf_counter() - t0) * 1000
@@ -48,6 +49,7 @@ async def ask_stream(request: Request, req: AskReq, bg: BackgroundTasks):
             ctx_sources,
             system_prompt=build_system_prompt(read_instructions()),
             context_embedding=blended,
+            with_suggestion=True,
         ),
         media_type="application/x-ndjson",
     )
