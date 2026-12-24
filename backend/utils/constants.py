@@ -5,7 +5,7 @@ import re
 MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")
 LLM_EFFORT = os.getenv("LLM_EFFORT", "low")
 MIN_SIM = 0.35        # minimum cosine similarity to accept a matched question
-SIM_MARGIN = 0.15     # drop documents that match this much worse than the best one
+SIM_MARGIN = 0.2      # drop documents that match this much worse than the best one
 MAX_PER_DOC = 3       # max questions accepted from the same document per query
 QUESTION_POOL = 50    # how many nearest questions to fetch from ChromaDB before filtering
 HISTORY_WEIGHT = 0.3  # weight of previous-turn embedding when blending context
@@ -79,7 +79,7 @@ QUESTION_SYSTEM_PROMPT = (
     "Task:\n"
     "Read the provided input (it could be a CV, a LinkedIn post, or a professional bio). "
     "Generate 10-15 diverse questions that a user might ask, where this specific document would be the perfect answer.\n\n"
-    "First decide what kind of document this is. Start with the plain questions for that ONE kind, "
+    "First decide what kind of document this is. Start with all the plain questions for that ONE kind, word for word, "
     "and don't use the questions of the other kinds:\n"
     "- A full CV, covering several jobs: \"Who is David?\", \"Summarize David's CV\", \"What is David specialized in?\", "
     "\"What are David's top technical skills?\", \"What is David's work experience?\", "
@@ -91,7 +91,7 @@ QUESTION_SYSTEM_PROMPT = (
     "- One project: \"What is [Project]?\", \"How did David build [Project]?\", "
     "\"What side projects has David built?\"\n"
     "- A list of skills: \"What technologies does David know?\", \"What are David's top technical skills?\"\n"
-    "- A LinkedIn post: \"What has David written about in his LinkedIn posts?\", "
+    "- A LinkedIn post, written by David in the first person, even when it is about a project: \"What has David written about in his LinkedIn posts?\", "
     "\"What did David post about [Topic]?\"\n"
     "- A privacy page: \"What is this chat's privacy policy?\", \"Does David see our conversation?\", "
     "\"Are my questions saved?\", \"Is this chat private?\"\n\n"
