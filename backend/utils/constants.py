@@ -75,7 +75,7 @@ QUESTION_SYSTEM_PROMPT = (
     "\"Who is [Name]?\", \"Would you recommend hiring him?\"\n"
     "- How a person works: \"What is [Name] like to work with?\", \"Would you recommend hiring him?\", "
     "\"Is he professional?\"\n"
-    "- A privacy page: \"Does David see our conversation?\", \"Are my questions saved?\", "
+    "- A privacy page: \"What is this chat's privacy policy?\", \"Does David see our conversation?\", \"Are my questions saved?\", "
     "\"Is this chat private?\"\n"
     "- A project: \"What is [Project]?\", \"How did [Name] build [Project]?\"\n\n"
     "Guidelines for the other questions:\n"
