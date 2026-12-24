@@ -83,9 +83,54 @@
   color: var(--accent);
 }
 
+.app-header__btn--phone-only {
+  display: none;
+}
+
+/* Phones: everything on one row. Only the name stays on the left (the role
+   and the terminal tag are hidden), the two language buttons become one,
+   and the buttons get narrower. */
 @media (max-width: 600px) {
   .app-header {
-    padding: 0.6rem 0.9rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+  }
+
+  .app-header__who {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .app-header__name {
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-header__role,
+  .app-header__prompt,
+  .app-header__btn--wide-only {
+    display: none;
+  }
+
+  .app-header__btn--phone-only {
+    display: inline-flex;
+  }
+
+  .app-header__actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 0.3rem;
+  }
+
+  .app-header__btn {
+    padding: 0 0.55rem;
+  }
+
+  .app-header__btn--small {
+    padding: 0 0.5rem;
   }
 }
 
