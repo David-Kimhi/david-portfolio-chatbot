@@ -14,6 +14,9 @@ Two kinds of file:
 
 A background loop checks the files every PRIVATE_SYNC_MINUTES and re-indexes only the
 sections whose text changed, so editing the fact bank updates the bot by itself.
+
+The same loop also indexes one public file, the site's privacy page (PRIVACY_FILE), so the
+bot can answer "does David see our conversation?".
 """
 from __future__ import annotations
 
@@ -43,7 +46,10 @@ INSTRUCTIONS_SECTION = os.getenv("INSTRUCTIONS_SECTION", "")
 INSTRUCTIONS_SKIP_WORDS = _words("INSTRUCTIONS_SKIP_WORDS", "salary")
 SYNC_MINUTES = float(os.getenv("PRIVATE_SYNC_MINUTES", "5"))
 
-SOURCE_KIND = "private"  # marks private sections in the vector store
+SOURCE_KIND = "private"  # marks the sections this loop manages in the vector store
+
+PRIVACY_FILE = Path(os.getenv("PRIVACY_FILE", "/app/public/privacy.md"))  # copied in by the Dockerfile
+PRIVACY_ID = "public:privacy"
 
 
 # ---------- reading the markdown ----------
@@ -129,12 +135,19 @@ async def sync_private_facts(embed_model: Any) -> dict:
             continue
         for title, text in split_sections(path.read_text(encoding="utf-8"), FACT_SKIP_HEADINGS):
             wanted[_section_id(file_name, title)] = (title, text)
+    if PRIVACY_FILE.is_file():
+        wanted[PRIVACY_ID] = ("Privacy", PRIVACY_FILE.read_text(encoding="utf-8"))
 
     stored = settings.coll.get(where={"source_kind": SOURCE_KIND}, include=["metadatas"])
     stored_hash = {m.get("parent_id"): m.get("content_hash") for m in stored.get("metadatas", [])}
 
     changed = [
-        IngestItem(id=sid, text=text, meta={"title": display_title(title), "source_kind": SOURCE_KIND, "content_hash": _hash(title + text)})
+        IngestItem(id=sid, text=text, meta={
+            "title": display_title(title),
+            "source_kind": SOURCE_KIND,
+            "content_hash": _hash(title + text),
+            **({"url": "/privacy"} if sid == PRIVACY_ID else {}),  # makes the source a link
+        })
         for sid, (title, text) in wanted.items()
         if stored_hash.get(sid) != _hash(title + text)
     ]
@@ -153,8 +166,7 @@ async def sync_private_facts(embed_model: Any) -> dict:
 async def sync_loop(app) -> None:
     """Runs for the life of the API (started in main.py)."""
     if not PRIVATE_DIR.is_dir():
-        log.info("PRIVATE | no folder at %s, private sources off", PRIVATE_DIR)
-        return
+        log.info("PRIVATE | no folder at %s, only the privacy page is indexed", PRIVATE_DIR)
     while True:
         try:
             await sync_private_facts(app.state.embed)

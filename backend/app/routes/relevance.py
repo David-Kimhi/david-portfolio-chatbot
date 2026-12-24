@@ -21,9 +21,8 @@ async def relevance(request: Request, req: RelevanceReq, bg: BackgroundTasks):
     bg.add_task(
         log_event,
         request.app.state.pg_pool,
-        event_type="relevance",
+        event_type="relevance",  # the typed text is not saved: it may never be sent
         ip=client_ip,
-        question=req.text,
         score=score,
         latency_ms=latency,
     )

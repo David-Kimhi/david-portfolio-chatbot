@@ -167,6 +167,18 @@ const STRINGS: Record<string, Record<Lang, string>> = {
     en: "left",
     he: "נותרו",
   },
+  privacy: {
+    en: "Privacy",
+    he: "פרטיות",
+  },
+  privacy_note: {
+    en: "Questions are saved without your name, and David can read them.",
+    he: "השאלות נשמרות בלי השם שלך, ודוד יכול לקרוא אותן.",
+  },
+  back_to_chat: {
+    en: "Back to the chat",
+    he: "חזרה לצ׳אט",
+  },
   translation_timeout: {
     en: "Translation timed out. Try again.",
     he: "פג הזמן לתרגום. נסה שוב.",

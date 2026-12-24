@@ -77,6 +77,7 @@ def test_sync_indexes_only_changes(tmp_path, monkeypatch, fake_embed, fake_colle
     monkeypatch.setattr(settings, "coll", fake_collection)
     monkeypatch.setattr(documents_service, "call_llm", fake_call_llm)
     monkeypatch.setattr(ps, "PRIVATE_DIR", tmp_path)
+    monkeypatch.setattr(ps, "PRIVACY_FILE", tmp_path / "privacy.md")
     monkeypatch.setattr(ps, "FACT_FILES", ["facts.md"])
     monkeypatch.setattr(ps, "FACT_SKIP_HEADINGS", ["do not claim"])
     facts = tmp_path / "facts.md"
@@ -95,3 +96,9 @@ def test_sync_indexes_only_changes(tmp_path, monkeypatch, fake_embed, fake_colle
     assert asyncio.run(ps.sync_private_facts(fake_embed)) == {"changed": 1, "removed": 1, "total": 2}
     docs = fake_collection.get(where={"entry_type": "document"})["documents"]
     assert any("Spark" in d for d in docs) and not any("FastAPI services" in d for d in docs)
+
+    # The privacy page is indexed too, as a source that links to it.
+    (tmp_path / "privacy.md").write_text("## Are questions saved?\nYes.")
+    assert asyncio.run(ps.sync_private_facts(fake_embed)) == {"changed": 1, "removed": 0, "total": 3}
+    metas = fake_collection.get(where={"parent_id": ps.PRIVACY_ID})["metadatas"]
+    assert metas[0]["url"] == "/privacy"
