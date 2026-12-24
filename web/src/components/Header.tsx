@@ -38,18 +38,28 @@ export function Header({ lang, onLangChange, theme, onToggleTheme, onOpenSetting
           </a>
         )}
 
-        {/* Language: two small toggle buttons */}
+        {/* Language: two small toggle buttons (wide screens) */}
         {(["en", "he"] as const).map((l) => (
           <button
             key={l}
             type="button"
-            className="app-header__btn app-header__btn--small"
+            className="app-header__btn app-header__btn--small app-header__btn--wide-only"
             aria-pressed={lang === l}
             onClick={() => onLangChange(l)}
           >
             {l}
           </button>
         ))}
+
+        {/* Phones: one button that switches to the other language */}
+        <button
+          type="button"
+          className="app-header__btn app-header__btn--small app-header__btn--phone-only"
+          onClick={() => onLangChange(lang === "en" ? "he" : "en")}
+          lang={lang === "en" ? "he" : "en"}
+        >
+          {lang === "en" ? "עב" : "en"}
+        </button>
 
         {/* Light / dark: shows the mode you would switch to */}
         <button
