@@ -209,7 +209,7 @@ docker-compose up -d
 
 Services:
 - `portfoliochat-api` — FastAPI backend on port 8000 (internal)
-- `portfoliochat-web` — nginx static frontend on port 3000
+- `portfoliochat-frontend` — nginx static frontend on port 3000
 - `portfoliochat-db` — PostgreSQL for analytics
 
 **Environment variables (API):**
@@ -251,6 +251,14 @@ To use files that live elsewhere (e.g. another private repo), mount that folder 
 | Variable | Description |
 |---|---|
 | `PUBLIC_API_URL` | Browser-reachable API origin, passed as `VITE_API_URL` at build time. Leave empty to use relative `/api/...` (requires reverse proxy to forward `/api` to the API service). |
+
+### Production deployment
+
+The live site (portfoliochat.davidkimhi.com) runs on David's home server from the checkout in `/srv/portfoliochat`.
+
+- **That checkout is always on `main`, tracking `origin/main`.** Work happens on feature branches merged by pull request; merged branches are deleted. (Until 2026-12-24 the server sat on the old `refactor/first-fixes` branch with the same files as `main`. That was a leftover, not a deliberate setup: if you find it on any branch other than `main`, nothing is broken, just switch it back.)
+- To deploy: `git pull` on `main` in `/srv/portfoliochat`, then `docker compose up -d --build` (needs Docker rights: root or the `docker` group). Changes to the private sources need no deploy; the API re-reads them every few minutes.
+- Server-only files, not in git: `.env` (secrets and the private-source settings) and `docker-compose.override.yml` (memory limits, ports published on localhost for Caddy on the host, and the mount of the private sources). The private sources are the CV fact bank from David's private Resumes repo (`.github/skills/resume-work-history`), mounted read-only at `/app/private`.
 
 ---
 
