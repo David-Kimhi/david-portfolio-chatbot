@@ -229,7 +229,7 @@ Services:
 Put markdown files in a `private/` folder next to `docker-compose.yml`. It is git-ignored and mounted read-only into the API, and nothing from it is committed. The API checks it every few minutes and re-indexes only the sections that changed.
 
 - **`private/facts.md`**: facts the bot answers from. Each `##` / `###` section becomes one source. A section whose heading contains a skip word is never used.
-- **`private/instructions.md`**: background the bot uses to choose what to emphasise, for example the roles you want. It is never shown as a source. Lines with a skip word are dropped.
+- **`private/instructions.md`**: background the bot uses for tone and emphasis, for example the roles you want or how to answer when asked for a recommendation. It is never shown as a source. Lines with a skip word are dropped.
 
 > Anything the bot reads, a visitor can get it to repeat. Keep anything you never want said (salary, application history) out of these files, or behind a skip word.
 
@@ -241,6 +241,8 @@ Put markdown files in a `private/` folder next to `docker-compose.yml`. It is gi
 | `INSTRUCTIONS_SECTION` | *(whole file)* | Use only the `##` section whose heading starts with this |
 | `INSTRUCTIONS_SKIP_WORDS` | `salary` | Lines containing one of these are dropped |
 | `PRIVATE_SYNC_MINUTES` | `5` | How often the folder is checked |
+
+The `/privacy` page is one more source, but a public one: its text is `web/src/privacy/en.md` (Hebrew: `he.md`), and the bot answers privacy questions from the English file. If you change what the app saves, update both files.
 
 To use files that live elsewhere (e.g. another private repo), mount that folder at `/app/private` in a `docker-compose.override.yml`.
 

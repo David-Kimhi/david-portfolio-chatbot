@@ -231,6 +231,10 @@ export function ChatThread({
           {t("send", lang)} ⏎
         </button>
       </form>
+      <p className="chat-thread__privacy">
+        {t("privacy_note", lang)}{" "}
+        <a href={`/privacy?lang=${lang}`} target="_blank" rel="noreferrer">{t("privacy", lang)}</a>
+      </p>
     </div>
   );
 }

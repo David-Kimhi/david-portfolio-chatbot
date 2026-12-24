@@ -18,6 +18,9 @@ RUN pip install --no-cache-dir -r requirements-backend.txt
 # Copy backend code (and anything else you need under /app)
 COPY backend ./backend
 
+# The privacy page's text: the bot answers privacy questions from the same file
+COPY web/src/privacy/en.md ./public/privacy.md
+
 # Run backend tests during image build so build failures stop the pipeline early.
 RUN pytest backend/tests
 

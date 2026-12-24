@@ -55,6 +55,11 @@ export const BROWSE: BrowseItem[] = [
     ask: { en: "What has David written about in his LinkedIn posts?", he: "על מה דוד כתב בפוסטים שלו בלינקדאין?" },
   },
   {
+    label: { en: "Privacy", he: "פרטיות" },
+    file: "privacy.md",
+    ask: { en: "What is this chat's privacy policy?", he: "מה מדיניות הפרטיות של הצ׳אט הזה?" },
+  },
+  {
     label: { en: "Contact", he: "יצירת קשר" },
     file: "contact.sh",
     href: PROFILE.contactUrl,
