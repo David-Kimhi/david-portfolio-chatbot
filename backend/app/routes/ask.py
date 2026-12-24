@@ -7,6 +7,7 @@ from backend.app.core.rate_limit import limiter
 from backend.app.schemas.chat import AskReq
 from backend.app.services.private_sources import read_instructions
 from backend.app.services.rag import build_answer_context
+from backend.app.services.translation import is_hebrew_text
 from backend.utils.constants import build_system_prompt
 from backend.utils.analytics import log_event
 from backend.utils.responses import stream_llm
@@ -47,7 +48,7 @@ async def ask_stream(request: Request, req: AskReq, bg: BackgroundTasks):
         stream_llm(
             user_prompt,
             ctx_sources,
-            system_prompt=build_system_prompt(read_instructions()),
+            system_prompt=build_system_prompt(read_instructions(), hebrew=is_hebrew_text(req.question)),
             context_embedding=blended,
             with_suggestion=True,
         ),

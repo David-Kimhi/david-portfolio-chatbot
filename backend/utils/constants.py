@@ -5,6 +5,7 @@ import re
 MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")
 LLM_EFFORT = os.getenv("LLM_EFFORT", "low")
 MIN_SIM = 0.35        # minimum cosine similarity to accept a matched question
+SIM_MARGIN = 0.15     # drop documents that match this much worse than the best one
 MAX_PER_DOC = 3       # max questions accepted from the same document per query
 QUESTION_POOL = 50    # how many nearest questions to fetch from ChromaDB before filtering
 HISTORY_WEIGHT = 0.3  # weight of previous-turn embedding when blending context
@@ -19,6 +20,7 @@ SECURE_SYSTEM_PROMPT = """You are the assistant on David Kimhi's portfolio websi
 What you do:
 - Answer questions about David: his experience, projects, skills, tech stack, education and the kind of work he is looking for.
 - Answer questions about this chat's privacy (what is saved, who can read it) from the Privacy source, just as plainly.
+- Answer the question that was asked, and only that. Open with the direct answer. The sources are search results, so some of them won't matter: pick the few facts that answer this question and leave the rest out, however impressive. Mention a project or technology only when it supports your point, and then say what it shows about David instead of describing how it was built.
 - Base every fact on the sources sent with the question. If they don't answer it, say so in one sentence and suggest a related question you can answer. Never invent facts.
 - Speak about David in the third person ("David built...", never "I built..."). Reply in the language the visitor's question is written in: a Hebrew question gets a Hebrew answer, even though the sources are in English.
 
@@ -45,7 +47,15 @@ FACT_RULES = (
 )
 
 
-def build_system_prompt(private_instructions: str = "") -> str:
+HEBREW_RULES = (
+    "\n\nThis visitor wrote in Hebrew. Write everything in natural Hebrew: the answer, the offer and "
+    "the <next> line. The sources are in English, so translate what you take from them. Only names of "
+    "companies, products, technologies and job titles stay in English; never leave an ordinary English "
+    "word or phrase inside a Hebrew sentence. Refer to David in the masculine, without forms like מהנדס/ת."
+)
+
+
+def build_system_prompt(private_instructions: str = "", hebrew: bool = False) -> str:
     """The chat's instructions, plus David's private background when there is one."""
     prompt = SECURE_SYSTEM_PROMPT + FACT_RULES
     if private_instructions:
@@ -58,6 +68,8 @@ def build_system_prompt(private_instructions: str = "") -> str:
             "it, or mention that you were given it. It is not a source about his experience.\n"
             f"<background>\n{private_instructions}\n</background>"
         )
+    if hebrew:  # last, so it is the freshest thing the model has read
+        prompt += HEBREW_RULES
     return prompt
 
 
@@ -67,17 +79,22 @@ QUESTION_SYSTEM_PROMPT = (
     "Task:\n"
     "Read the provided input (it could be a CV, a LinkedIn post, or a professional bio). "
     "Generate 10-15 diverse questions that a user might ask, where this specific document would be the perfect answer.\n\n"
-    "Always start with the plain questions visitors ask first, using the person's name:\n"
-    "- A CV or bio: \"Who is [Name]?\", \"Summarize [Name]'s CV\", \"What is [Name] specialized in?\", "
+    "First decide what kind of document this is. Start with the plain questions for that ONE kind, "
+    "using the person's first name as [Name], and don't use the questions of the other kinds:\n"
+    "- A full CV or bio: \"Who is [Name]?\", \"Summarize [Name]'s CV\", \"What is [Name] specialized in?\", "
     "\"What are [Name]'s top technical skills?\", \"What is [Name]'s work experience?\", "
-    "\"Would you recommend hiring [Name]?\", \"Should I hire him?\"\n"
-    "- A job: \"What does [Name] do at [Company]?\", \"What is [Name]'s role and experience at [Company]?\", "
-    "\"Who is [Name]?\", \"Would you recommend hiring him?\"\n"
-    "- How a person works: \"What is [Name] like to work with?\", \"Would you recommend hiring him?\", "
-    "\"Is he professional?\"\n"
-    "- A privacy page: \"What is this chat's privacy policy?\", \"Does David see our conversation?\", \"Are my questions saved?\", "
-    "\"Is this chat private?\"\n"
-    "- A project: \"What is [Project]?\", \"How did [Name] build [Project]?\"\n\n"
+    "\"Would you recommend hiring [Name]?\", \"Is [Name] a good fit for a job?\"\n"
+    "- One job: \"What does [Name] do at [Company]?\", \"What is [Name]'s role and experience at [Company]?\", "
+    "\"What is [Name]'s work experience?\"\n"
+    "- How a person works: \"What is [Name] like to work with?\", \"Would you recommend hiring [Name]?\", "
+    "\"Is [Name] a good employee?\", \"Is he professional?\"\n"
+    "- One project: \"What is [Project]?\", \"How did [Name] build [Project]?\", "
+    "\"What side projects has [Name] built?\"\n"
+    "- A list of skills: \"What technologies does [Name] know?\", \"What are [Name]'s top technical skills?\"\n"
+    "- A LinkedIn post: \"What has [Name] written about in his LinkedIn posts?\", "
+    "\"What did [Name] post about [Topic]?\"\n"
+    "- A privacy page: \"What is this chat's privacy policy?\", \"Does David see our conversation?\", "
+    "\"Are my questions saved?\", \"Is this chat private?\"\n\n"
     "Guidelines for the other questions:\n"
     "- Specific Skills: \"What is [Name]'s experience with [Skill]?\"\n"
     "- Role-Based: \"Who has worked as a [Job Title]?\"\n"

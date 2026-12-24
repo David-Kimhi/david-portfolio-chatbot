@@ -9,7 +9,7 @@ import numpy as np
 from backend.app.schemas.chat import PreviousTurn
 from backend.app.services import translation
 from backend.utils import settings
-from backend.utils.constants import HISTORY_WEIGHT, MAX_PER_DOC, MIN_SIM, QUESTION_POOL
+from backend.utils.constants import HISTORY_WEIGHT, MAX_PER_DOC, MIN_SIM, QUESTION_POOL, SIM_MARGIN
 
 
 def blend_embedding(query_vec: List[float], history_vec: Optional[List[float]]) -> List[float]:
@@ -162,6 +162,10 @@ async def build_answer_context(
 
     if not pairs:
         return build_fallback_prompt(question, previous), [], blended
+
+    # Best match first, and only documents that match about as well as the best one
+    pairs.sort(key=lambda pair: pair["sim"], reverse=True)
+    pairs = [pair for pair in pairs if pair["sim"] >= pairs[0]["sim"] - SIM_MARGIN]
 
     ctxs = [pair["text"] for pair in pairs]
     user_prompt = build_prompt(question, ctxs, previous)
