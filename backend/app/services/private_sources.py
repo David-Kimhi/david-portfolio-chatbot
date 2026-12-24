@@ -166,7 +166,8 @@ async def sync_private_facts(embed_model: Any) -> dict:
 async def sync_loop(app) -> None:
     """Runs for the life of the API (started in main.py)."""
     if not PRIVATE_DIR.is_dir():
-        log.info("PRIVATE | no folder at %s, only the privacy page is indexed", PRIVATE_DIR)
+        log.info("PRIVATE | no folder at %s, private sources off", PRIVATE_DIR)
+        return
     while True:
         try:
             await sync_private_facts(app.state.embed)
